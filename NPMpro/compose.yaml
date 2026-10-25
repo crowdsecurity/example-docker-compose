@@ -1,0 +1,42 @@
+services:
+  npmpro:
+    container_name: npmpro
+    image: docker.io/blackbush/npmpro:latest # or ghcr.io/theblackbush/npmpro:latest
+    restart: unless-stopped
+    network_mode: host
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+      - SETGID
+      - SETUID
+      - CHOWN
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - "/opt/npmpro:/data"
+    environment:
+      - "TZ=Etc/UTC" # change to your time zone, for example Europe/Berlin
+      # the connection to CrowdSec; for a lasting setup it is better to set it in the web UI, see the README
+      - "CROWDSEC_ENABLED=true"
+      - "CROWDSEC_LAPI_URL=http://127.0.0.1:8080"
+      - "CROWDSEC_APPSEC_URL=http://127.0.0.1:7422"
+      - "CROWDSEC_API_KEY=${CROWDSEC_API_KEY:-}" # from the .env file, see the README; the bouncer stays off without it
+# All other options: https://github.com/TheBlackBush/NPMpro/blob/develop/compose.yaml
+
+  crowdsec:
+    container_name: crowdsec
+    image: docker.io/crowdsecurity/crowdsec:latest
+    restart: unless-stopped
+    network_mode: bridge
+    ports:
+      - "127.0.0.1:7422:7422" # AppSec, used by the NPMpro bouncer
+      - "127.0.0.1:8080:8080" # Local API, used by the NPMpro bouncer
+    environment:
+      - "TZ=Etc/UTC" # change to your time zone
+      - "COLLECTIONS=TheBlackBush/npmpro"
+    volumes:
+      - "./crowdsec/npmpro.yaml:/etc/crowdsec/acquis.d/npmpro.yaml:ro"
+      - "/opt/crowdsec/conf:/etc/crowdsec"
+      - "/opt/crowdsec/data:/var/lib/crowdsec/data"
+      - "/opt/npmpro/nginx/logs:/opt/npmpro/nginx/logs:ro"
