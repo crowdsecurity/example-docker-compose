@@ -22,7 +22,7 @@ services:
       - "CROWDSEC_LAPI_URL=http://127.0.0.1:8080"
       - "CROWDSEC_APPSEC_URL=http://127.0.0.1:7422"
       - "CROWDSEC_API_KEY=${CROWDSEC_API_KEY:-}" # from the .env file, see the README; the bouncer stays off without it
-# All other options: https://github.com/TheBlackBush/NPMpro/blob/develop/compose.yaml
+# All other options: https://github.com/TheBlackBush/NPMpro/blob/main/compose.yaml
 
   crowdsec:
     container_name: crowdsec
